@@ -97,11 +97,25 @@ function renderPaginationControls(containerId, currentPage, totalPages, onPageCh
   container.querySelector('[data-action="next"]').addEventListener('click', () => onPageChange(currentPage + 1));
 }
 
-// "Today" date-range option (shared by the parcel tabs): today as a Pacific calendar day,
-// computed at load time so a tab left open past midnight rolls over on refresh.
-function pacificTodayRange() {
+// "Today" / "Yesterday" date-range options (shared by the parcel tabs): a single Pacific
+// calendar day, computed at load time so a tab left open past midnight rolls over on refresh.
+function pacificDayRange(daysAgo = 0) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()); // YYYY-MM-DD
-  return { startDate: today, endDate: today };
+  const d = new Date(today + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() - daysAgo);
+  const day = d.toISOString().slice(0, 10);
+  return { startDate: day, endDate: day };
+}
+
+// Resolve a tab's preset date-range dropdown value ('today', 'yesterday' or a day count).
+function presetDaysRange(filter) {
+  if (filter === 'today') return pacificDayRange(0);
+  if (filter === 'yesterday') return pacificDayRange(1);
+  return { days: filter };
+}
+
+function parseDaysFilterValue(value) {
+  return value === 'today' || value === 'yesterday' ? value : parseInt(value);
 }
 
 // Utility Functions
