@@ -118,6 +118,52 @@ function parseDaysFilterValue(value) {
   return value === 'today' || value === 'yesterday' ? value : parseInt(value);
 }
 
+// Query string for the Parcel SLA / Parcel Cost / CX Ship Cost APIs. A lookup term searches
+// all shipment history by Order # / PO # (the API ignores the date range when ?search is set).
+function shipmentQueryString(range, lookupTerm) {
+  if (lookupTerm) return `search=${encodeURIComponent(lookupTerm)}`;
+  return range.startDate
+    ? `startDate=${range.startDate}&endDate=${range.endDate}`
+    : `days=${range.days}`;
+}
+
+// Wires a tab's Order # / PO # lookup box (#<prefix>-lookup, -lookup-btn, -lookup-clear).
+// Returns state whose .term is the active lookup ('' = none); reload() refetches the tab.
+// Call state.reset() when the date range changes so the tab goes back to date mode.
+function initShipmentLookup(prefix, reload) {
+  const state = { term: '', reset() {} };
+  const input = document.getElementById(`${prefix}-lookup`);
+  const searchBtn = document.getElementById(`${prefix}-lookup-btn`);
+  const clearBtn = document.getElementById(`${prefix}-lookup-clear`);
+  if (!input || !searchBtn || !clearBtn) return state;
+
+  const setTerm = term => {
+    state.term = term;
+    clearBtn.style.display = term ? '' : 'none';
+  };
+  state.reset = () => {
+    input.value = '';
+    setTerm('');
+  };
+
+  const search = () => {
+    setTerm(input.value.trim());
+    reload();
+  };
+  searchBtn.addEventListener('click', search);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      search();
+    }
+  });
+  clearBtn.addEventListener('click', () => {
+    state.reset();
+    reload();
+  });
+  return state;
+}
+
 // Utility Functions
 function escapeHtml(str) {
   if (!str) return '';

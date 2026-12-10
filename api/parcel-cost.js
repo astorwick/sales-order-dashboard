@@ -1,5 +1,5 @@
 const db = require('../lib/db');
-const { buildShippedDateFilter } = require('../lib/date-range');
+const { buildShipmentFilter } = require('../lib/date-range');
 
 const ALLOWED_ORIGINS = [
   'https://sales-order-dashboard-pi.vercel.app',
@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { whereClause, params } = buildShippedDateFilter(req.query);
+    const { whereClause, params } = buildShipmentFilter(req.query);
 
     const { rows } = await db.query(`
       SELECT po_no, unis_order_no, order_created_at, carrier, service_level, pcs, ship_to_state, weight, freight_cost, freight_paid

@@ -1,5 +1,5 @@
 const db = require('../lib/db');
-const { buildShippedDateFilter } = require('../lib/date-range');
+const { buildShipmentFilter } = require('../lib/date-range');
 
 const SLA_HOURS = 36;
 
@@ -56,7 +56,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { whereClause, params } = buildShippedDateFilter(req.query);
+    const { whereClause, params } = buildShipmentFilter(req.query);
 
     const { rows } = await db.query(`
       SELECT po_no, unis_order_no, order_created_at, unis_created_at, shipped_date, tracking_number, carrier

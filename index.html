@@ -488,8 +488,7 @@
         <div class="filter-group">
           <label for="order-lookup-ref">Reference #:</label>
           <input type="text" id="order-lookup-ref">
-        </div>
-        <div class="filter-group">
+        </div>        <div class="filter-group">
           <label for="order-lookup-from">Created From:</label>
           <input type="datetime-local" id="order-lookup-from">
         </div>
@@ -610,6 +609,12 @@
           <label for="parcel-end-date">To:</label>
           <input type="date" id="parcel-end-date">
           <button id="parcel-apply-custom-range" class="refresh-btn">Apply</button>
+        </div>
+        <div class="filter-group">
+          <label for="parcel-lookup">Order / PO #:</label>
+          <input type="text" id="parcel-lookup" placeholder="#1022281 or DN-3315297" title="Searches all shipment history (ignores Date Range). Separate several with commas or spaces.">
+          <button id="parcel-lookup-btn" class="refresh-btn">Search</button>
+          <button id="parcel-lookup-clear" class="export-btn" style="display: none;">Clear</button>
         </div>
         <div class="filter-group">
           <label for="parcel-sla-filter">SLA:</label>
@@ -777,6 +782,12 @@
           <button id="parcel-cost-apply-custom-range" class="refresh-btn">Apply</button>
         </div>
         <div class="filter-group">
+          <label for="parcel-cost-lookup">Order / PO #:</label>
+          <input type="text" id="parcel-cost-lookup" placeholder="#1022281 or DN-3315297" title="Searches all shipment history (ignores Date Range). Separate several with commas or spaces.">
+          <button id="parcel-cost-lookup-btn" class="refresh-btn">Search</button>
+          <button id="parcel-cost-lookup-clear" class="export-btn" style="display: none;">Clear</button>
+        </div>
+        <div class="filter-group">
           <label for="parcel-cost-carrier-filter">Carrier:</label>
           <select id="parcel-cost-carrier-filter">
             <option value="all">All Carriers</option>
@@ -929,6 +940,12 @@
           <label for="cx-end-date">To:</label>
           <input type="date" id="cx-end-date">
           <button id="cx-apply-custom-range" class="refresh-btn">Apply</button>
+        </div>
+        <div class="filter-group">
+          <label for="cx-lookup">Order / PO #:</label>
+          <input type="text" id="cx-lookup" placeholder="#1022281 or DN-3315297" title="Searches all shipment history (ignores Date Range). Separate several with commas or spaces.">
+          <button id="cx-lookup-btn" class="refresh-btn">Search</button>
+          <button id="cx-lookup-clear" class="export-btn" style="display: none;">Clear</button>
         </div>
         <div class="filter-group">
           <label for="cx-carrier-filter">Carrier:</label>

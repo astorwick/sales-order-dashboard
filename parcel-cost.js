@@ -6,6 +6,7 @@ const PARCEL_COST_API = '/api/parcel-cost';
 let parcelCostData = [];
 let parcelCostDaysFilter = 7;
 let parcelCostCustomRange = null; // {startDate, endDate} when Custom Range is active, else null
+let parcelCostLookup = { term: '', reset() {} }; // Order # / PO # lookup, see initShipmentLookup in app.js
 let parcelCostCarrierFilter = 'all';
 let parcelCostSortOption = 'created-desc';
 let parcelCostPage = 1;
@@ -100,9 +101,7 @@ function exportParcelCostCSV() {
 }
 
 async function fetchParcelCost(range) {
-  const query = range.startDate
-    ? `startDate=${range.startDate}&endDate=${range.endDate}`
-    : `days=${range.days}`;
+  const query = shipmentQueryString(range, parcelCostLookup.term);
   const response = await fetch(`${PARCEL_COST_API}?${query}`);
   if (!response.ok) throw new Error('Failed to fetch parcel cost data');
   return response.json();
@@ -175,7 +174,7 @@ function renderParcelCostOrders(orders) {
     tbody.innerHTML = `
       <tr>
         <td colspan="11" class="empty-state">
-          No parcel orders found for this period
+          ${parcelCostLookup.term ? `No shipped parcel orders match "${escapeHtml(parcelCostLookup.term)}"` : 'No parcel orders found for this period'}
         </td>
       </tr>
     `;
@@ -236,6 +235,8 @@ async function loadParcelCost() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  parcelCostLookup = initShipmentLookup('parcel-cost', loadParcelCost);
+
   const daysSelect = document.getElementById('parcel-cost-days-filter');
   const customRangeGroup = document.getElementById('parcel-cost-custom-range');
   if (daysSelect) daysSelect.addEventListener('change', e => {
@@ -245,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (customRangeGroup) customRangeGroup.style.display = 'none';
     parcelCostCustomRange = null;
+    parcelCostLookup.reset();
     parcelCostDaysFilter = parseDaysFilterValue(e.target.value);
     loadParcelCost();
   });
@@ -262,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     parcelCostCustomRange = { startDate, endDate };
+    parcelCostLookup.reset();
     loadParcelCost();
   });
 

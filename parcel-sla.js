@@ -5,6 +5,7 @@ const PARCEL_API = '/api/parcel-sla';
 let parcelSlaData = [];
 let parcelDaysFilter = 7;
 let parcelCustomRange = null; // {startDate, endDate} when Custom Range is active, else null
+let parcelLookup = { term: '', reset() {} }; // Order # / PO # lookup, see initShipmentLookup in app.js
 let parcelStatusFilter = 'all';
 let parcelCarrierFilter = 'all';
 let parcelSortOption = 'shipped-desc';
@@ -128,9 +129,7 @@ function exportParcelSlaCSV() {
 }
 
 async function fetchParcelSla(range) {
-  const query = range.startDate
-    ? `startDate=${range.startDate}&endDate=${range.endDate}`
-    : `days=${range.days}`;
+  const query = shipmentQueryString(range, parcelLookup.term);
   const response = await fetch(`${PARCEL_API}?${query}`);
   if (!response.ok) throw new Error('Failed to fetch parcel SLA data');
   return response.json();
@@ -182,7 +181,7 @@ function renderParcelOrders(orders) {
     tbody.innerHTML = `
       <tr>
         <td colspan="8" class="empty-state">
-          No parcel orders found for this period
+          ${parcelLookup.term ? `No shipped parcel orders match "${escapeHtml(parcelLookup.term)}"` : 'No parcel orders found for this period'}
         </td>
       </tr>
     `;
@@ -243,6 +242,8 @@ async function loadParcelSla() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  parcelLookup = initShipmentLookup('parcel', loadParcelSla);
+
   const daysSelect = document.getElementById('parcel-days-filter');
   const customRangeGroup = document.getElementById('parcel-custom-range');
   if (daysSelect) daysSelect.addEventListener('change', e => {
@@ -252,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (customRangeGroup) customRangeGroup.style.display = 'none';
     parcelCustomRange = null;
+    parcelLookup.reset();
     parcelDaysFilter = parseDaysFilterValue(e.target.value);
     loadParcelSla();
   });
@@ -269,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     parcelCustomRange = { startDate, endDate };
+    parcelLookup.reset();
     loadParcelSla();
   });
 

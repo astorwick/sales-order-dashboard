@@ -6,6 +6,7 @@ const CX_API = '/api/cx-ship-cost';
 let cxShipCostData = [];
 let cxDaysFilter = 7;
 let cxCustomRange = null; // {startDate, endDate} when Custom Range is active, else null
+let cxLookup = { term: '', reset() {} }; // Order # / PO # lookup, see initShipmentLookup in app.js
 let cxCarrierFilter = 'all';
 let cxSortOption = 'created-desc';
 let cxPage = 1;
@@ -100,9 +101,7 @@ function exportCxShipCostCSV() {
 }
 
 async function fetchCxShipCost(range) {
-  const query = range.startDate
-    ? `startDate=${range.startDate}&endDate=${range.endDate}`
-    : `days=${range.days}`;
+  const query = shipmentQueryString(range, cxLookup.term);
   const response = await fetch(`${CX_API}?${query}`);
   if (!response.ok) throw new Error('Failed to fetch CX ship cost data');
   return response.json();
@@ -175,7 +174,7 @@ function renderCxOrders(orders) {
     tbody.innerHTML = `
       <tr>
         <td colspan="11" class="empty-state">
-          No CX draft-order shipments found for this period
+          ${cxLookup.term ? `No CX draft-order shipments match "${escapeHtml(cxLookup.term)}"` : 'No CX draft-order shipments found for this period'}
         </td>
       </tr>
     `;
@@ -236,6 +235,8 @@ async function loadCxShipCost() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  cxLookup = initShipmentLookup('cx', loadCxShipCost);
+
   const daysSelect = document.getElementById('cx-days-filter');
   const customRangeGroup = document.getElementById('cx-custom-range');
   if (daysSelect) daysSelect.addEventListener('change', e => {
@@ -245,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (customRangeGroup) customRangeGroup.style.display = 'none';
     cxCustomRange = null;
+    cxLookup.reset();
     cxDaysFilter = parseDaysFilterValue(e.target.value);
     loadCxShipCost();
   });
@@ -262,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     cxCustomRange = { startDate, endDate };
+    cxLookup.reset();
     loadCxShipCost();
   });
 
