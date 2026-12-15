@@ -255,24 +255,76 @@
           <div class="value" id="usps-tracker-summary-failure">-</div>
         </div>
       </div>
-      <div class="summary-cards" style="margin-top: 8px; margin-bottom: 24px;">
-        <div class="summary-card parcel-ups slim">
-          <div class="label">Pre-Shipment: UPS</div>
-          <div class="value" id="usps-carrier-pre-ups">-</div>
+      <!-- Carrier cards: follow the carrier/service/status/search filters. Count and Pre-Ship use order date;
+           transit stats use packages delivered in the date range (see getUSPSCarrierStats). -->
+      <div class="summary-cards" style="margin-top: 8px;">
+        <div class="summary-card parcel-ups carrier-card">
+          <div class="carrier-card-main">
+            <div class="label">UPS</div>
+            <div class="value" id="usps-carrier-ups">-</div>
+          </div>
+          <div class="carrier-card-stats">
+            <div class="carrier-stat" title="Labels created but not yet scanned by the carrier"><span class="carrier-stat-label">Pre-Ship</span><span id="usps-carrier-ups-pre">-</span></div>
+            <div class="carrier-stat" title="Average days from fulfillment created (label) to delivered, for packages delivered in the date range. Excludes shipments whose Shopify fulfillment was created after the carrier's first scan."><span class="carrier-stat-label">Avg Ffl → Del</span><span id="usps-carrier-ups-ful-avg">-</span></div>
+            <div class="carrier-stat" title="Average days from the carrier's first scan to delivered, for packages delivered in the date range: carrier transit time only"><span class="carrier-stat-label">Avg Scan → Del</span><span id="usps-carrier-ups-scan-avg">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 9 in 10 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">90% Ffl → Del</span><span id="usps-carrier-ups-p90">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 19 in 20 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">95% Ffl → Del</span><span id="usps-carrier-ups-p95">-</span></div>
+          </div>
         </div>
-        <div class="summary-card parcel-usps slim">
-          <div class="label">Pre-Shipment: USPS</div>
-          <div class="value" id="usps-carrier-pre-usps">-</div>
+        <div class="summary-card parcel-upsmi carrier-card">
+          <div class="carrier-card-main">
+            <div class="label">UPS MI</div>
+            <div class="value" id="usps-carrier-upsmi">-</div>
+          </div>
+          <div class="carrier-card-stats">
+            <div class="carrier-stat" title="Labels created but not yet scanned by the carrier"><span class="carrier-stat-label">Pre-Ship</span><span id="usps-carrier-upsmi-pre">-</span></div>
+            <div class="carrier-stat" title="Average days from fulfillment created (label) to delivered, for packages delivered in the date range. Excludes shipments whose Shopify fulfillment was created after the carrier's first scan."><span class="carrier-stat-label">Avg Ffl → Del</span><span id="usps-carrier-upsmi-ful-avg">-</span></div>
+            <div class="carrier-stat" title="Average days from the carrier's first scan to delivered, for packages delivered in the date range: carrier transit time only"><span class="carrier-stat-label">Avg Scan → Del</span><span id="usps-carrier-upsmi-scan-avg">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 9 in 10 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">90% Ffl → Del</span><span id="usps-carrier-upsmi-p90">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 19 in 20 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">95% Ffl → Del</span><span id="usps-carrier-upsmi-p95">-</span></div>
+          </div>
         </div>
-        <div class="summary-card parcel-fedex slim">
-          <div class="label">Pre-Shipment: FedEx</div>
-          <div class="value" id="usps-carrier-pre-fedex">-</div>
+        <div class="summary-card parcel-usps carrier-card">
+          <div class="carrier-card-main">
+            <div class="label">USPS</div>
+            <div class="value" id="usps-carrier-usps">-</div>
+          </div>
+          <div class="carrier-card-stats">
+            <div class="carrier-stat" title="Labels created but not yet scanned by the carrier"><span class="carrier-stat-label">Pre-Ship</span><span id="usps-carrier-usps-pre">-</span></div>
+            <div class="carrier-stat" title="Average days from fulfillment created (label) to delivered, for packages delivered in the date range. Excludes shipments whose Shopify fulfillment was created after the carrier's first scan."><span class="carrier-stat-label">Avg Ffl → Del</span><span id="usps-carrier-usps-ful-avg">-</span></div>
+            <div class="carrier-stat" title="Average days from the carrier's first scan to delivered, for packages delivered in the date range: carrier transit time only"><span class="carrier-stat-label">Avg Scan → Del</span><span id="usps-carrier-usps-scan-avg">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 9 in 10 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">90% Ffl → Del</span><span id="usps-carrier-usps-p90">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 19 in 20 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">95% Ffl → Del</span><span id="usps-carrier-usps-p95">-</span></div>
+          </div>
         </div>
-        <div class="summary-card parcel-amazon slim">
-          <div class="label">Pre-Shipment: AmazonShip</div>
-          <div class="value" id="usps-carrier-pre-amazon">-</div>
+        <div class="summary-card parcel-fedex carrier-card">
+          <div class="carrier-card-main">
+            <div class="label">FedEx</div>
+            <div class="value" id="usps-carrier-fedex">-</div>
+          </div>
+          <div class="carrier-card-stats">
+            <div class="carrier-stat" title="Labels created but not yet scanned by the carrier"><span class="carrier-stat-label">Pre-Ship</span><span id="usps-carrier-fedex-pre">-</span></div>
+            <div class="carrier-stat" title="Average days from fulfillment created (label) to delivered, for packages delivered in the date range. Excludes shipments whose Shopify fulfillment was created after the carrier's first scan."><span class="carrier-stat-label">Avg Ffl → Del</span><span id="usps-carrier-fedex-ful-avg">-</span></div>
+            <div class="carrier-stat" title="Average days from the carrier's first scan to delivered, for packages delivered in the date range: carrier transit time only"><span class="carrier-stat-label">Avg Scan → Del</span><span id="usps-carrier-fedex-scan-avg">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 9 in 10 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">90% Ffl → Del</span><span id="usps-carrier-fedex-p90">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 19 in 20 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">95% Ffl → Del</span><span id="usps-carrier-fedex-p95">-</span></div>
+          </div>
+        </div>
+        <div class="summary-card parcel-amazon carrier-card">
+          <div class="carrier-card-main">
+            <div class="label">Amazon Logistics</div>
+            <div class="value" id="usps-carrier-amazon">-</div>
+          </div>
+          <div class="carrier-card-stats">
+            <div class="carrier-stat" title="Labels created but not yet scanned by the carrier"><span class="carrier-stat-label">Pre-Ship</span><span id="usps-carrier-amazon-pre">-</span></div>
+            <div class="carrier-stat" title="Average days from fulfillment created (label) to delivered, for packages delivered in the date range. Excludes shipments whose Shopify fulfillment was created after the carrier's first scan."><span class="carrier-stat-label">Avg Ffl → Del</span><span id="usps-carrier-amazon-ful-avg">-</span></div>
+            <div class="carrier-stat" title="Average days from the carrier's first scan to delivered, for packages delivered in the date range: carrier transit time only"><span class="carrier-stat-label">Avg Scan → Del</span><span id="usps-carrier-amazon-scan-avg">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 9 in 10 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">90% Ffl → Del</span><span id="usps-carrier-amazon-p90">-</span></div>
+            <div class="carrier-stat" title="Fulfilled → delivered: 19 in 20 packages delivered in the date range arrived within this many days of fulfillment"><span class="carrier-stat-label">95% Ffl → Del</span><span id="usps-carrier-amazon-p95">-</span></div>
+          </div>
         </div>
       </div>
+      <p class="tab-note">Carrier counts and Pre-Ship cover orders placed in the date range. Transit times (Avg, 90%, 95%) cover packages <strong>delivered</strong> in the date range, each measured over its full trip.</p>
 
       <div class="filters">
         <div class="filter-group">
@@ -326,6 +378,8 @@
           <select id="usps-sort">
             <option value="time-desc">Time Since Fulfilled (Longest)</option>
             <option value="time-asc">Time Since Fulfilled (Shortest)</option>
+            <option value="deliver-desc">Fulfilled → Delivered (Longest)</option>
+            <option value="deliver-asc">Fulfilled → Delivered (Shortest)</option>
             <option value="fulfilled-asc">Fulfilled (Oldest)</option>
             <option value="fulfilled-desc">Fulfilled (Newest)</option>
             <option value="order-asc">Order # (A→Z)</option>
@@ -350,17 +404,20 @@
               <th>State</th>
               <th>Tracking #</th>
               <th>Shipment Status</th>
+              <th title="Fulfillment created (label) to delivered, in days">Fulfilled → Delivered</th>
+              <th title="Carrier's first scan to delivered, in days">First Scan → Delivered</th>
             </tr>
           </thead>
           <tbody id="usps-tracker-list">
             <tr>
-              <td colspan="8" class="loading">
+              <td colspan="10" class="loading">
                 <p>Navigate to this tab to load USPS tracking data.</p>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <div class="pagination" id="usps-pagination"></div>
     </div>
 
     <!-- Inventory View -->
