@@ -938,3 +938,11 @@ td.period-30d {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Unshipped Stylux: exception note under the stage (e.g. "Declined by Stylux") */
+.stylux-flag {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e63946;
+}

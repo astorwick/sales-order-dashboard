@@ -21,6 +21,7 @@
     <!-- Tab Navigation -->
     <nav class="tab-nav">
       <a href="#/orders" class="tab-link active" data-tab="orders">Unshipped Orders - US</a>
+      <a href="#/stylux" class="tab-link" data-tab="stylux">Unshipped Stylux</a>
       <a href="#/orders-ca" class="tab-link" data-tab="orders-ca">Unshipped Orders - CA</a>
       <a href="#/order-lookup" class="tab-link" data-tab="order-lookup">Order Lookup</a>
       <a href="#/parcel-sla" class="tab-link" data-tab="parcel-sla">Parcel SLA</a>
@@ -180,6 +181,103 @@
         </table>
       </div>
       <div class="pagination" id="orders-pagination"></div>
+    </div>
+
+    <!-- Unshipped Stylux View: see api/stylux-orders.js for how stages are decided -->
+    <div id="view-stylux" class="view-panel" style="display: none;">
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="label">Total Unshipped</div>
+          <div class="value" id="stylux-summary-total">-</div>
+        </div>
+        <div class="summary-card stuck">
+          <div class="label">Unfulfilled</div>
+          <div class="value" id="stylux-summary-unfulfilled">-</div>
+        </div>
+        <div class="summary-card warning">
+          <div class="label">Awaiting Tracking</div>
+          <div class="value" id="stylux-summary-awaiting">-</div>
+        </div>
+        <div class="summary-card ok">
+          <div class="label">Label Created</div>
+          <div class="value" id="stylux-summary-label">-</div>
+        </div>
+        <div class="summary-card stuck" title="Orders placed more than 7 days ago and still not scanned by the carrier. 9 in 10 Stylux orders get their first carrier scan within about 7.7 days.">
+          <div class="label">Over 7 Days Old</div>
+          <div class="value" id="stylux-summary-aged">-</div>
+        </div>
+      </div>
+      <p class="tab-note">Stylux marks orders fulfilled in Shopify within seconds and adds tracking days later, so an order stays here until the carrier first scans it. Unfulfilled orders show regardless of the date range.</p>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label>Stage:</label>
+          <div class="multi-select" id="stylux-stage-dropdown">
+            <button class="multi-select-btn" type="button">All Stages</button>
+            <div class="multi-select-dropdown">
+              <label class="multi-select-option multi-select-all"><input type="checkbox" class="select-all-cb"> Select All</label>
+              <div class="multi-select-divider"></div>
+              <label class="multi-select-option"><input type="checkbox" value="unfulfilled"> Unfulfilled</label>
+              <label class="multi-select-option"><input type="checkbox" value="awaiting_tracking"> Awaiting Tracking</label>
+              <label class="multi-select-option"><input type="checkbox" value="label_created"> Label Created</label>
+            </div>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label for="stylux-search">Search:</label>
+          <input type="text" id="stylux-search" placeholder="Order # or customer...">
+        </div>
+        <div class="filter-group">
+          <label for="stylux-days">Date Range:</label>
+          <select id="stylux-days">
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="60">Last 60 days</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="stylux-sort">Sort By:</label>
+          <select id="stylux-sort">
+            <option value="stage-time-desc">Time in Stage (Longest)</option>
+            <option value="stage-time-asc">Time in Stage (Shortest)</option>
+            <option value="created-desc" selected>Created (Newest)</option>
+            <option value="created-asc">Created (Oldest)</option>
+            <option value="order-desc">Order # (Highest)</option>
+            <option value="order-asc">Order # (Lowest)</option>
+          </select>
+        </div>
+        <div class="filter-group export-group">
+          <span id="stylux-filter-count" class="filter-count"></span>
+          <button id="export-stylux-btn" class="export-btn">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="orders-table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>SKU(s)</th>
+              <th>Created</th>
+              <th>Stylux Fulfilled</th>
+              <th>Tracking #</th>
+              <th>Current Stage</th>
+              <th>Time in Stage</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="stylux-list">
+            <tr>
+              <td colspan="9" class="loading">
+                <p>Navigate to this tab to load Stylux orders.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="stylux-pagination"></div>
     </div>
 
     <!-- Users View (admins only) -->
@@ -1062,6 +1160,7 @@
 
   <script src="app.js"></script>
   <script src="usps-tracker.js"></script>
+  <script src="stylux.js"></script>
   <script src="inventory.js"></script>
   <script src="parcel-sla.js"></script>
   <script src="parcel-cost.js"></script>

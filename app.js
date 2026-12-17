@@ -28,6 +28,7 @@ let parcelSlaLoaded = false;
 let parcelCostLoaded = false;
 let cxShipCostLoaded = false;
 let uspsTrackerLoaded = false;
+let styluxLoaded = false;
 let currentTab = '#/orders';
 let tabLastUpdated = {};
 
@@ -557,6 +558,8 @@ function showTabLastUpdated() {
 function refreshCurrentTab() {
   if (currentTab === '#/orders' || currentTab === '#/orders-ca') {
     loadOrders();
+  } else if (currentTab === '#/stylux' && typeof loadStylux === 'function') {
+    loadStylux();
   } else if (currentTab === '#/usps-tracker' && typeof loadUSPSTracker === 'function') {
     loadUSPSTracker();
   } else if (currentTab === '#/inventory' && typeof loadInventory === 'function') {
@@ -581,6 +584,7 @@ function handleRouteChange() {
   const tabLinks = document.querySelectorAll('.tab-link');
   const viewOrders = document.getElementById('view-orders');
   const viewUspsTracker = document.getElementById('view-usps-tracker');
+  const viewStylux = document.getElementById('view-stylux');
   const viewInventory = document.getElementById('view-inventory');
   const viewParcelSla = document.getElementById('view-parcel-sla');
   const viewParcelCost = document.getElementById('view-parcel-cost');
@@ -596,6 +600,7 @@ function handleRouteChange() {
   // Hide all views
   viewOrders.style.display = 'none';
   viewUspsTracker.style.display = 'none';
+  viewStylux.style.display = 'none';
   viewInventory.style.display = 'none';
   viewParcelSla.style.display = 'none';
   viewParcelCost.style.display = 'none';
@@ -610,6 +615,13 @@ function handleRouteChange() {
   } else if (hash === '#/orders-ca') {
     viewOrders.style.display = 'block';
     setOrdersRegion('ca');
+  } else if (hash === '#/stylux') {
+    viewStylux.style.display = 'block';
+    if (!styluxLoaded) {
+      styluxLoaded = true;
+      if (typeof initStylux === 'function') initStylux();
+      if (typeof loadStylux === 'function') loadStylux();
+    }
   } else if (hash === '#/usps-tracker') {
     viewUspsTracker.style.display = 'block';
     if (!uspsTrackerLoaded) {
