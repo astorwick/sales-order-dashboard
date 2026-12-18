@@ -82,9 +82,8 @@ function isShippableOrder(lineItems) {
   return lineItems.some(isRelevantLineItem);
 }
 
-// SKUs flagged as a possible cause when they appear on a stuck order (each must also be
-// listed in the Cause filter in index.html)
-const STUCK_CAUSE_SKUS = ['CM251602AM', 'CM251607AM', 'CM251407AM'];
+// Replacement charging coaster SKU prefixes; an out-of-stock one is labeled 'RC' instead of 'OOS'
+const RC_SKU_PREFIXES = ['CM21RC', 'CM19RC', 'TM19RC', 'CMRC'];
 
 function determinePossibleCause(shopifyOrder, inventoryByVariantId, threePlStatus) {
   // Returns array of possible causes for stuck orders
@@ -112,17 +111,13 @@ function determinePossibleCause(shopifyOrder, inventoryByVariantId, threePlStatu
   }
 
   // Check for out-of-stock inventory on any line item this order actually needs to ship
-  const isOOS = (shopifyOrder.lineItems || [])
+  const oosItems = (shopifyOrder.lineItems || [])
     .filter(isRelevantLineItem)
-    .some(item => item.variantId && (inventoryByVariantId.get(item.variantId) ?? 1) <= 0);
-  if (isOOS) {
-    causes.push('OOS');
-  }
-
-  // Specific SKUs known to hold orders up — each one present is its own cause, labeled by SKU
-  const orderSkus = new Set((shopifyOrder.lineItems || []).map(item => item.sku));
-  for (const sku of STUCK_CAUSE_SKUS) {
-    if (orderSkus.has(sku)) causes.push(sku);
+    .filter(item => item.variantId && (inventoryByVariantId.get(item.variantId) ?? 1) <= 0);
+  if (oosItems.length > 0) {
+    // If an out-of-stock SKU is a replacement coaster, label it 'RC' instead of 'OOS'
+    const isRcSku = item => RC_SKU_PREFIXES.some(prefix => String(item.sku || '').toUpperCase().startsWith(prefix));
+    causes.push(oosItems.some(isRcSku) ? 'RC' : 'OOS');
   }
 
   return causes;
